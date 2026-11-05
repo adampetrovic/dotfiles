@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtemp, rm, cp, mkdir, appendFile, readFile } from "node:fs/promises";
+import { mkdtemp, rm, cp, mkdir, appendFile, readFile, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -111,13 +111,58 @@ async function walk(name, scripts, input = {}) {
 
 for (const work of [false, true]) {
   const ignored = execFileSync("chezmoi", ["execute-template", "--config", "/dev/null", "--config-format", "toml", "--source", root, "--override-data", JSON.stringify({ profile: work ? "work" : "personal", work, personal: !work }), "--file", path.join(root, ".chezmoiignore.tmpl")], { encoding: "utf8", timeout: 10000 });
-  // On work the whole directory is ignored: it belongs to the work-scripts package there.
-  assert.equal(ignored.split("\n").includes(".pi/agent/workflows"), work);
+  assert.ok(!ignored.split("\n").includes(".pi/agent/workflows"));
   assert.ok(ignored.includes("tests/personal-workflows.test.mjs"));
-  assert.equal(ignored.split("\n").includes(".pi/agent/agents/ReviewReadyReview.md"), work);
+  assert.ok(!ignored.split("\n").includes(".pi/agent/agents/ReviewReadyReview.md"));
   const reviewer = execFileSync("chezmoi", ["execute-template", "--config", "/dev/null", "--config-format", "toml", "--override-data", JSON.stringify({ personal: !work }), "--file", path.join(root, "dot_pi/agent/agents/ReviewReadyReview.md.tmpl")], { encoding: "utf8", timeout: 10000 });
   assert.ok(reviewer.includes(work ? "anthropic/claude-opus-5-5" : "openai-codex/gpt-6-astra"));
   assert.ok(reviewer.includes("tools: read, bash, grep, find, ls"));
+
+  // Apply only a synthetic source tree, with isolated state/cache and no hooks or secrets.
+  // Runtime-installed files must survive both initial deployment and subsequent applies.
+  const fixture = await mkdtemp(path.join(tmpdir(), "workflow-coexistence-"));
+  try {
+    const fixtureSource = path.join(fixture, "source");
+    const destination = path.join(fixture, "home");
+    await mkdir(path.join(fixtureSource, "dot_pi/agent/agents"), { recursive: true });
+    await cp(source, path.join(fixtureSource, "dot_pi/agent/workflows"), { recursive: true });
+    await cp(path.join(root, ".chezmoiignore.tmpl"), path.join(fixtureSource, ".chezmoiignore.tmpl"));
+    await cp(path.join(root, "dot_pi/agent/agents/ReviewReadyReview.md.tmpl"), path.join(fixtureSource, "dot_pi/agent/agents/ReviewReadyReview.md.tmpl"));
+    const installed = path.join(destination, ".pi/agent/workflows");
+    const sentinels = {
+      "work-only.workflow.ts": "// Installed by the work package\n",
+      "lib/work-only.ts": "// Work-owned helper\n",
+      ".runtime/state.json": '{"run":"preserve-me"}\n',
+    };
+    for (const [relative, content] of Object.entries(sentinels)) {
+      const target = path.join(installed, relative);
+      await mkdir(path.dirname(target), { recursive: true });
+      await writeFile(target, content);
+    }
+    const args = ["apply", "--config", "/dev/null", "--config-format", "toml",
+      "--source", fixtureSource, "--destination", destination,
+      "--persistent-state", path.join(fixture, "state.boltdb"), "--cache", path.join(fixture, "cache"),
+      "--override-data", JSON.stringify({ profile: work ? "work" : "personal", work, personal: !work }),
+      "--no-tty", "--error-on-conflict"];
+    for (let pass = 0; pass < 2; pass++) {
+      execFileSync("chezmoi", args, { encoding: "utf8", timeout: 10000 });
+      for (const name of names) {
+        assert.equal(await readFile(path.join(installed, `${name}.workflow.ts`), "utf8"),
+          await readFile(path.join(source, `${name}.workflow.ts`), "utf8"));
+      }
+      assert.equal(await readFile(path.join(installed, "lib/personal.ts"), "utf8"),
+        await readFile(path.join(source, "lib/personal.ts"), "utf8"));
+      assert.equal(await readFile(path.join(destination, ".pi/agent/agents/ReviewReadyReview.md"), "utf8"), reviewer);
+      for (const [relative, content] of Object.entries(sentinels)) {
+        assert.equal(await readFile(path.join(installed, relative), "utf8"), content);
+      }
+      // Simulate a package update between applies, without involving private work code.
+      sentinels["work-only.workflow.ts"] = "// Updated by the work package\n";
+      await writeFile(path.join(installed, "work-only.workflow.ts"), sentinels["work-only.workflow.ts"]);
+    }
+  } finally {
+    await rm(fixture, { recursive: true, force: true });
+  }
 }
 const finding = (status = "enough", round = 1) => ({
   status, summary: `Investigation ${round}`, recommendation: "Reuse the existing helper",
