@@ -17,10 +17,16 @@ export SSH_AUTH_SOCK="$HOME/Library/Containers/com.maxgoedjen.Secretive.SecretAg
 {{ end -}}
 export ASDF_FORCE_PREPEND=no
 export K9S_CONFIG_DIR=~/.config/k9s
-eval "$(/opt/homebrew/bin/brew shellenv)"
+# Static equivalent of `brew shellenv` (saves a ~30ms subprocess per shell).
+export HOMEBREW_PREFIX=/opt/homebrew HOMEBREW_CELLAR=/opt/homebrew/Cellar HOMEBREW_REPOSITORY=/opt/homebrew
+fpath[1,0]=/opt/homebrew/share/zsh/site-functions
+export PATH="/opt/homebrew/bin:/opt/homebrew/sbin${PATH+:$PATH}"
+export INFOPATH="/opt/homebrew/share/info:${INFOPATH:-}"
 # Prefer Homebrew's keg-only curl and its maintained CA bundle over macOS curl.
 export PATH="/opt/homebrew/opt/curl/bin:$PATH"
 export PATH=$HOME/.local/share/mise/shims:$HOME/.local/bin:$HOME/.krew/bin:/usr/local/bin:$PATH
+# Put the real atuin/zoxide binaries ahead of the mise shims; each shim call costs ~45ms at startup.
+path=(~/.local/share/mise/installs/{atuin,zoxide}/latest{,/*}/{atuin,zoxide}(N.x:h) $path)
 
 # Keep native history for immediate Up/Down recall; Atuin provides synced search and autosuggestions.
 HISTFILE="$HOME/.zsh_history"
@@ -62,12 +68,12 @@ SPACESHIP_GIT_BRANCH_ASYNC=true
 SPACESHIP_GIT_BRANCH_COLOR="magenta"
 SPACESHIP_GIT_STATUS_SHOW=false
 
-# Custom git branch function for jj support
+# Custom git branch function for jj support (one jj call; it fails outside a jj repo)
 spaceship_git_branch () {
-    if command -v jj >/dev/null 2>&1 && jj root >/dev/null 2>&1; then
-        jj_branch=$(jj log -n 1 --ignore-working-copy --no-graph --color always -r @ -T 'if(bookmarks, bookmarks.join(", "), "")')
-        jj_changes=$(jj log -n 1 --ignore-working-copy --no-graph --color always -r @ -T 'surround("(", ")", change_id.shortest(6) ++ " " ++ commit_id.shortest(6))')
-        spaceship::section --color "$SPACESHIP_GIT_BRANCH_COLOR" "$jj_branch $jj_changes"
+    local jj_out
+    if (( $+commands[jj] )) && jj_out=$(jj log -n 1 --ignore-working-copy --no-graph --color always -r @ \
+        -T 'if(bookmarks, bookmarks.join(", "), "") ++ " " ++ surround("(", ")", change_id.shortest(6) ++ " " ++ commit_id.shortest(6))' 2>/dev/null); then
+        spaceship::section --color "$SPACESHIP_GIT_BRANCH_COLOR" "$jj_out"
     else
         [[ $SPACESHIP_GIT_BRANCH_SHOW == false ]] && return
         vcs_info
@@ -100,10 +106,7 @@ zi wait lucid for \
     atload'!_zsh_autosuggest_start' \
     zsh-users/zsh-autosuggestions \
 
-# jujutsu completion
-if command -v jj >/dev/null 2>&1; then
-    source <(jj util completion zsh)
-fi
+# jj completion comes from Homebrew's site-functions/_jj via compinit.
 
 ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'
 ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
@@ -118,8 +121,8 @@ zinit light trapd00r/LS_COLORS
 zinit wait lucid for \
     andrewferrier/fzf-z \
 
-# OMZ snippets
-zi wait"0" lucid for \
+# OMZ snippets: ~1ms each, loaded eagerly so aliases exist at the first prompt
+zi lucid for \
     OMZL::clipboard.zsh \
     OMZP::brew/brew.plugin.zsh \
     OMZP::git-extras/git-extras.plugin.zsh \
@@ -127,11 +130,8 @@ zi wait"0" lucid for \
     OMZP::sudo/sudo.plugin.zsh \
     PZTM::osx
 
-# Environment setup
-zi wait lucid for \
-    has"zoxide" \
-    atload'eval "$(zoxide init --cmd cd zsh)"' \
-    zdharma-continuum/null
+# zoxide: eager (~6ms with the real binary) so `cd` is zoxide from the first prompt
+(( $+commands[zoxide] )) && eval "$(zoxide init --cmd cd zsh)"
 
 # mise
 zi wait lucid for \
