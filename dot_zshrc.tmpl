@@ -139,13 +139,12 @@ zi wait lucid for \
     atload'eval "$(mise activate zsh)"; eval "$(mise completion zsh)"' \
     zdharma-continuum/null
 
-# Custom configs
-zi ice wait="1" lucid multisrc'~/.zsh/*.zsh'
-zi light zdharma-continuum/null
+# Custom configs: small alias files, sourced eagerly so aliases exist at the first prompt
+for f in ~/.zsh/*.zsh(N); do source "$f"; done
+unset f
 {{ if .work -}}
-zi ice wait="1" lucid if'[[ -f $(brew --prefix)/share/work-scripts/aliases.zsh ]]' \
-    atload'source $(brew --prefix)/share/work-scripts/aliases.zsh'
-zi light zdharma-continuum/null
+[[ -f ${HOMEBREW_PREFIX:-/opt/homebrew}/share/work-scripts/aliases.zsh ]] && \
+    source ${HOMEBREW_PREFIX:-/opt/homebrew}/share/work-scripts/aliases.zsh
 
 _atlas_kube_init() {
   local pool cache=${XDG_CACHE_HOME:-$HOME/.cache}/atlaskube/tdp-os-bb00.kubeconfig
