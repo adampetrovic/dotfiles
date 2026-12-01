@@ -57,8 +57,6 @@ chmod +x "$MISE_TOOL_INSTALL_PATH/bin/rovo" "$MISE_TOOL_INSTALL_PATH/atlassian_c
 
 [settings]
 idiomatic_version_file_enable_tools = ["java"]
-# No command_not_found_handler: it runs `mise hook-not-found` (~45ms) on every missing command,
-# including spaceship's per-prompt `cygpath` probe.
 not_found_auto_install = false
 
 [env]

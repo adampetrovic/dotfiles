@@ -16,10 +16,8 @@ export SSH_AUTH_SOCK=$HOME/Library/Group\ Containers/2BUA8C4S2C.com.1password/t/
 export SSH_AUTH_SOCK="$HOME/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh"
 {{ end -}}
 export ASDF_FORCE_PREPEND=no
-# Keep only the first occurrence of each PATH/fpath entry (nested shells otherwise accumulate duplicates).
 typeset -U path fpath
 export K9S_CONFIG_DIR=~/.config/k9s
-# Static equivalent of `brew shellenv` (saves a ~30ms subprocess per shell).
 export HOMEBREW_PREFIX=/opt/homebrew HOMEBREW_CELLAR=/opt/homebrew/Cellar HOMEBREW_REPOSITORY=/opt/homebrew
 fpath[1,0]=/opt/homebrew/share/zsh/site-functions
 export PATH="/opt/homebrew/bin:/opt/homebrew/sbin${PATH+:$PATH}"
@@ -27,15 +25,12 @@ export INFOPATH="/opt/homebrew/share/info:${INFOPATH:-}"
 # Prefer Homebrew's keg-only curl and its maintained CA bundle over macOS curl.
 export PATH="/opt/homebrew/opt/curl/bin:$PATH"
 export PATH=$HOME/.local/share/mise/shims:$HOME/.local/bin:/usr/local/bin:$PATH
-# Put the real atuin/zoxide binaries ahead of the mise shims; each shim call costs ~45ms at startup.
 path=(~/.local/share/mise/installs/{atuin,zoxide}/latest{,/*}/{atuin,zoxide}(N.x:h) $path)
 
 # Keep native history for immediate Up/Down recall; Atuin provides synced search and autosuggestions.
 HISTFILE="$HOME/.zsh_history"
-# HISTSIZE > SAVEHIST so HIST_EXPIRE_DUPS_FIRST has room to drop duplicates first.
 HISTSIZE=120000
 SAVEHIST=100000
-# SHARE_HISTORY already appends incrementally; zsh says not to combine it with INC_APPEND_HISTORY.
 setopt EXTENDED_HISTORY SHARE_HISTORY
 setopt HIST_EXPIRE_DUPS_FIRST HIST_IGNORE_DUPS HIST_IGNORE_SPACE
 
@@ -70,7 +65,7 @@ SPACESHIP_GIT_BRANCH_ASYNC=true
 SPACESHIP_GIT_BRANCH_COLOR="magenta"
 SPACESHIP_GIT_STATUS_SHOW=false
 
-# Custom git branch function for jj support (one jj call; it fails outside a jj repo)
+# Custom git branch function for jj support
 spaceship_git_branch () {
     local jj_out
     if (( $+commands[jj] )) && jj_out=$(jj log -n 1 --ignore-working-copy --no-graph --color always -r @ \
@@ -96,7 +91,6 @@ zle -N bracketed-paste bracketed-paste-magic
 # compinit / completions
 autoload -Uz compinit
 [[ ! -d ~/.local/share/zinit/completions ]] && mkdir -p ~/.local/share/zinit/completions
-# Trust the dump (-C) for a day, then rebuild it so new completions are picked up.
 _zcd=(${ZDOTDIR:-$HOME}/.zcompdump(N.mh-24))
 if (( $#_zcd )); then
     compinit -u -C
@@ -114,11 +108,8 @@ zi wait lucid for \
     atload'!_zsh_autosuggest_start' \
     zsh-users/zsh-autosuggestions \
 
-# jj completion comes from Homebrew's site-functions/_jj via compinit.
-
 ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'
 ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
-# Bind widgets once at load instead of re-wrapping them on every prompt (~7ms per prompt).
 ZSH_AUTOSUGGEST_MANUAL_REBIND=1
 
 # Colors
@@ -127,7 +118,7 @@ zinit ice atclone"/opt/homebrew/bin/gdircolors -b LS_COLORS > clrs.zsh" \
     atload'zstyle ":completion:*" list-colors "${(s.:.)LS_COLORS}"'
 zinit light trapd00r/LS_COLORS
 
-# OMZ snippets: ~1ms each, loaded eagerly so aliases exist at the first prompt
+# OMZ snippets
 zi lucid for \
     OMZL::clipboard.zsh \
     OMZP::brew/brew.plugin.zsh \
@@ -136,7 +127,7 @@ zi lucid for \
     OMZP::sudo/sudo.plugin.zsh \
     PZTM::osx
 
-# zoxide: eager (~6ms with the real binary) so `cd` is zoxide from the first prompt
+# Environment setup
 (( $+commands[zoxide] )) && eval "$(zoxide init --cmd cd zsh)"
 
 # mise
@@ -145,7 +136,7 @@ zi wait lucid for \
     atload'eval "$(mise activate zsh)"' \
     zdharma-continuum/null
 
-# Custom configs: small alias files, sourced eagerly so aliases exist at the first prompt
+# Custom configs
 for f in ~/.zsh/*.zsh(N); do source "$f"; done
 unset f
 {{ if .work -}}
