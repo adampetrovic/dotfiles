@@ -16,6 +16,8 @@ export SSH_AUTH_SOCK=$HOME/Library/Group\ Containers/2BUA8C4S2C.com.1password/t/
 export SSH_AUTH_SOCK="$HOME/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh"
 {{ end -}}
 export ASDF_FORCE_PREPEND=no
+# Keep only the first occurrence of each PATH/fpath entry (nested shells otherwise accumulate duplicates).
+typeset -U path fpath
 export K9S_CONFIG_DIR=~/.config/k9s
 # Static equivalent of `brew shellenv` (saves a ~30ms subprocess per shell).
 export HOMEBREW_PREFIX=/opt/homebrew HOMEBREW_CELLAR=/opt/homebrew/Cellar HOMEBREW_REPOSITORY=/opt/homebrew
@@ -24,15 +26,17 @@ export PATH="/opt/homebrew/bin:/opt/homebrew/sbin${PATH+:$PATH}"
 export INFOPATH="/opt/homebrew/share/info:${INFOPATH:-}"
 # Prefer Homebrew's keg-only curl and its maintained CA bundle over macOS curl.
 export PATH="/opt/homebrew/opt/curl/bin:$PATH"
-export PATH=$HOME/.local/share/mise/shims:$HOME/.local/bin:$HOME/.krew/bin:/usr/local/bin:$PATH
+export PATH=$HOME/.local/share/mise/shims:$HOME/.local/bin:/usr/local/bin:$PATH
 # Put the real atuin/zoxide binaries ahead of the mise shims; each shim call costs ~45ms at startup.
 path=(~/.local/share/mise/installs/{atuin,zoxide}/latest{,/*}/{atuin,zoxide}(N.x:h) $path)
 
 # Keep native history for immediate Up/Down recall; Atuin provides synced search and autosuggestions.
 HISTFILE="$HOME/.zsh_history"
-HISTSIZE=100000
+# HISTSIZE > SAVEHIST so HIST_EXPIRE_DUPS_FIRST has room to drop duplicates first.
+HISTSIZE=120000
 SAVEHIST=100000
-setopt APPEND_HISTORY EXTENDED_HISTORY INC_APPEND_HISTORY SHARE_HISTORY
+# SHARE_HISTORY already appends incrementally; zsh says not to combine it with INC_APPEND_HISTORY.
+setopt EXTENDED_HISTORY SHARE_HISTORY
 setopt HIST_EXPIRE_DUPS_FIRST HIST_IGNORE_DUPS HIST_IGNORE_SPACE
 
 # Load Atuin before zsh-autosuggestions, but preserve zsh's native Up/Down bindings.
@@ -41,8 +45,6 @@ if command -v atuin >/dev/null 2>&1; then
 fi
 
 # Load theme first
-zinit light NICHOLAS85/z-a-eval
-
 zi ice pick"spaceship.zsh" depth"1"
 zi light spaceship-prompt/spaceship-prompt
 
@@ -94,10 +96,16 @@ zle -N bracketed-paste bracketed-paste-magic
 # compinit / completions
 autoload -Uz compinit
 [[ ! -d ~/.local/share/zinit/completions ]] && mkdir -p ~/.local/share/zinit/completions
-compinit -u -C
+# Trust the dump (-C) for a day, then rebuild it so new completions are picked up.
+_zcd=(${ZDOTDIR:-$HOME}/.zcompdump(N.mh-24))
+if (( $#_zcd )); then
+    compinit -u -C
+else
+    compinit -u && touch ${ZDOTDIR:-$HOME}/.zcompdump
+fi
+unset _zcd
 
 # Main plugin block
-zi ice wait lucid atload'zstyle ":completion:*" fast-theme -q clean' atinit'zpcompinit; zpcdreplay'
 zi wait lucid for \
     zdharma-continuum/fast-syntax-highlighting \
     atload"fast-theme -q clean" \
@@ -110,16 +118,14 @@ zi wait lucid for \
 
 ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'
 ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
+# Bind widgets once at load instead of re-wrapping them on every prompt (~7ms per prompt).
+ZSH_AUTOSUGGEST_MANUAL_REBIND=1
 
 # Colors
 zinit ice atclone"/opt/homebrew/bin/gdircolors -b LS_COLORS > clrs.zsh" \
     atpull'%atclone' pick"clrs.zsh" nocompile'!' \
     atload'zstyle ":completion:*" list-colors "${(s.:.)LS_COLORS}"'
 zinit light trapd00r/LS_COLORS
-
-# Tools and utilities
-zinit wait lucid for \
-    andrewferrier/fzf-z \
 
 # OMZ snippets: ~1ms each, loaded eagerly so aliases exist at the first prompt
 zi lucid for \
@@ -136,7 +142,7 @@ zi lucid for \
 # mise
 zi wait lucid for \
     has"mise" \
-    atload'eval "$(mise activate zsh)"; eval "$(mise completion zsh)"' \
+    atload'eval "$(mise activate zsh)"' \
     zdharma-continuum/null
 
 # Custom configs: small alias files, sourced eagerly so aliases exist at the first prompt
