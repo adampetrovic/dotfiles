@@ -5,7 +5,7 @@ description: Independent, read-only code reviewer. Reviews a jj/git diff (defaul
 model: {{ if .personal }}openai-codex/gpt-6-astra{{ else }}anthropic/claude-fable-5-2{{ end }}
 thinking: high
 tools: read, bash, grep, find, ls
-max_turns: 25
+max_turns: 200
 allowed_subagents: Explore
 prompt_mode: replace
 # Keep subagent sessions out of ~/.pi/agent/sessions: atuin reads parentSession as a fork marker and lists them.
@@ -34,7 +34,7 @@ Be fast. Review the diff, not the ecosystem.
 
 ## Pull request mode
 
-When the brief gives a pull request URL, or asks for a PR review for a human reviewer, review the PR as a whole rather than a local revset. Obtain the title, description, linked ticket and diff read-only (`twg bb pull-requests` for Bitbucket, `gh pr view`/`gh pr diff` for GitHub), and use a checkout only if the brief supplies one. The budget is up to ~20 tool calls within the turn limit.
+When the brief gives a pull request URL, or asks for a PR review for a human reviewer, review the PR as a whole rather than a local revset. Obtain the title, description, linked ticket and diff read-only (`twg bb pull-requests` for Bitbucket, `gh pr view`/`gh pr diff` for GitHub), and use a checkout only if the brief supplies one. Use as many tool calls as the PR needs to review it properly.
 
 Aim for a small number of consequential findings, not coverage. Lead with design, within the existing total cap of 3 design findings, and include correctness or security only when it would block the change. Never report style or nit-level points in this mode.
 

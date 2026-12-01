@@ -6,7 +6,7 @@ model: {{ if .personal }}openai-codex/gpt-6-luna{{ else }}anthropic/claude-haiku
 thinking: {{ if .personal }}high{{ else }}low{{ end }}
 tools: read, bash, grep, find, ls
 isolated: true
-max_turns: 20
+max_turns: 100
 persist_session: false
 output_transcript: false
 prompt_mode: replace

@@ -5,7 +5,7 @@ description: Private read-only reviewer for the personal review-ready workflow. 
 model: {{ if .personal }}openai-codex/gpt-6-astra{{ else }}anthropic/claude-opus-5-5{{ end }}
 thinking: high
 tools: read, bash, grep, find, ls
-max_turns: 25
+max_turns: 200
 isolated: true
 inherit_context: false
 isolation: off

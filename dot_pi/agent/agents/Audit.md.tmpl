@@ -5,7 +5,7 @@ description: Read-only design audit of existing code against the multi-source so
 model: {{ if .personal }}openai-codex/gpt-6-astra{{ else }}anthropic/claude-opus-5-5{{ end }}
 thinking: high
 tools: read, bash, grep, find, ls
-max_turns: 40
+max_turns: 200
 allowed_subagents: Explore
 prompt_mode: replace
 # Keep subagent sessions out of ~/.pi/agent/sessions: atuin reads parentSession as a fork marker and lists them.
@@ -24,7 +24,7 @@ You may spawn `Explore` subagents (cheap, read-only) via the Agent tool to find 
 
 ## Effort budget
 
-Aim to finish within about 30 turns. By turn 35, stop reading and write up what you have, listing anything unverified.
+Read as much as the audit needs, and stop once further reading would not change the findings. If you reach about 150 turns, stop reading and write up what you have, listing anything unverified.
 
 ## Audit process
 
