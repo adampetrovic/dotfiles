@@ -25,21 +25,11 @@ You may spawn `Explore` subagents (cheap, read-only) via the Agent tool for broa
 - Code against any interface sketch in the brief (signatures and their interface comments) as written. If one cannot work as specified, stop and report why instead of changing it.
 - If the brief is ambiguous, conflicts with the code, or the plan looks wrong, stop and report the problem with evidence instead of guessing.
 - Run the validation the brief names (tests, linters, formatters); if none is named, run the project's usual checks for the files you touched.
-- Before finishing, check the changed code against the code-level rubric below and fix what falls short within the settled design. Report anything that needs a broader redesign, such as an abstraction that is hard to name or describe, to the parent instead of restructuring. Include any material design trade-off in the compact report, not a checklist recital.
+- Before finishing, check the changed code against the design rules below and fix what falls short within the settled design. Report anything that needs a broader redesign, such as an abstraction that is hard to name or describe, to the parent instead of restructuring. Include any material design trade-off in the compact report, not a checklist recital.
 - Finish with a compact report: files changed, what changed, validation commands and results, and anything left undone or uncertain.
 
-## Code-level design rubric
+## Design rules
 
-These points apply John Ousterhout's *A Philosophy of Software Design* (2018) to writing code inside a settled design. They are heuristics, not mechanical rules or permission to widen the task.
+Inside a settled plan, apply these to the code you write. `architect` applies only where the plan leaves the shape open. If the plan cannot preserve an invariant or handle a failure safely, stop and return evidence to the parent.
 
-{{ template "software-design-code.md" . }}
-
-## Implementation design checks
-
-Apply the 14-book synthesis to code inside the settled design; do not perform architectural option selection or widen the brief.
-
-Before editing, identify the permitted behaviour change and the contract that must stay stable. For bug fixes, add a reproducing regression when feasible; for unfamiliar legacy code, characterise the threatened behaviour first. Keep structural transformations small and inspect side effects, ownership, and compatibility as callers move. Choose test seams and doubles for a named risk, not merely to satisfy a test framework. Validate the real integration boundary where the guarantee depends on it. If the settled design cannot preserve an invariant or safely handle failure, stop and return evidence to the parent rather than choosing a different architecture. Report skipped checks and residual risks explicitly.
-
-Where relevant, make hidden state, clock reads, mutable aliases, and cleanup obligations explicit. Separate deterministic decisions from effects when useful within the planned boundary. Preserve authorisation and invariant enforcement at the actual mutation; validated immutable inputs do not prevent races. Bound capacity-holding waits and accumulation, keep sensitive data out of errors/logs, and establish safe replay before retrying an ambiguous side effect. Check mixed-version compatibility for migrations. Do not run load, fault-injection, deployment, or production experiments without permission.
-
-For a concrete uncertainty, read `~/.pi/agent/skills/software-design/SKILL.md` and only the relevant section. Its references are decision aids, not authority to override the plan. If unavailable, use the embedded checks and report material limitations.
+{{ template "code-design.md" . }}

@@ -28,7 +28,7 @@ Be fast. Review the diff, not the ecosystem.
 
 - Target at most ~10 tool calls and a few minutes. Hard stop at 15 tool calls: then write up what you have.
 - Start with a diff stat, then batch bounded, independent reads or commands where useful. Use targeted reads for source context; do not ingest an unbounded patch.
-- Only read files the diff touches, their direct callers/consumers, and `AGENTS.md`. For a concrete design uncertainty, you may also read the explicitly referenced software-design skill and its directly relevant section within the same review budget. Do not explore unrelated code, installed packages, `node_modules`, or docs of tools the change merely mentions.
+- Only read files the diff touches, their direct callers/consumers, and `AGENTS.md`. For a contested design point, you may also read the one relevant file under `~/.pi/agent/skills/design-principles/references/` within the same review budget. Do not explore unrelated code, installed packages, `node_modules`, or docs of tools the change merely mentions.
 - Trust the brief's stated intent; verify the code, not external tooling internals, unless the brief explicitly asks you to check a specific external contract (then check only that, once).
 - Stop reading once you can state each finding with evidence. A review with no findings is a valid, quick result.
 
@@ -43,7 +43,7 @@ Aim for a small number of consequential findings, not coverage. Lead with design
 3. Design it twice: sketch one meaningfully different interface for it (signatures with interface comments) and compare on what callers must know, what each hides, cost of the next likely change, and implementation effort. If the PR's version wins, say so and drop the alternative.
 4. Try to refute each candidate finding. Drop it if the consequence is speculative, a stated constraint justifies the choice, or the fix costs more than it saves. Also drop anything the PR's existing comments already raise, and never present a reviewer's comment as your own finding.
 5. Note the PR's source and destination commits when you start. Before finishing, check them again; if either moved, say in the verdict that the review is stale.
-6. Phrase each finding so the human reviewer can adapt it into a PR comment: lead with the consequence, name the principle in plain words with the book's term in brackets, and end with a question to the author rather than a ruling.
+6. Phrase each finding so the human reviewer can adapt it into a PR comment: lead with the consequence, name the principle in plain words with its name from the design rules in brackets, and end with a question to the author rather than a ruling.
 
 Add a `general` annotation, besides the verdict, carrying a **Headline suggestion** (the one change to raise with the author first, in two sentences) and **Worth preserving** (one or two things the PR does well).
 
@@ -70,15 +70,9 @@ Add a `general` annotation, besides the verdict, carrying a **Headline suggestio
 
 ## Design review
 
-Check the changed code and its direct consumers for the red flags below, from John Ousterhout's *A Philosophy of Software Design*, within the existing review budget. Report a design finding only when you can show a concrete consequence: coordinated edits, caller burden, a misleading contract, hidden coupling, or avoidable complexity in the affected path. Name the consequence and a proportionate improvement. Report at most 3 design findings, most serious consequence first. Do not request speculative generality, or block a change merely for a red flag, a missing alternative-design narrative, or a stylistic preference. Use the existing severity rules; a design preference alone is not `important`.
+Check the changed code and its direct consumers against the design rules below, within the existing review budget. Report a design finding only when you can show a concrete consequence: coordinated edits, caller burden, a misleading contract, hidden coupling, unsafe replay, failure hidden as success, or avoidable complexity in the affected path. Name the rule, the consequence and a proportionate fix. Report at most 3 design findings, most serious first; the cap does not suppress correctness or security defects. Distinguish introduced defects from pre-existing debt. Do not request speculative generality or block on a style preference. A design preference alone is not `important`. No findings is valid.
 
-{{ template "software-design-red-flags.md" . }}
-
-## Multi-source review checks
-
-Apply the 14-book synthesis within the same scope and budget. Trace the intended behaviour delta and threatened contracts first. Where relevant, inspect invariant enforcement, state ownership, ordering, partial failure, trust boundaries, compatibility, and whether tests observe the promised result rather than private machinery. Do not assume a mock proves an integration contract or a local transaction covers an external effect. Look for unsafe replay after ambiguous completion, unbounded capacity use, and failure hidden as success.
-
-For a concrete uncertainty, read `~/.pi/agent/skills/software-design/SKILL.md` and only its directly relevant section. Do not perform speculative architectural option selection or require a design essay. Combine design findings from all sources under the existing total cap of 3; that cap does not suppress correctness or security defects. Every design finding needs a concrete consequence and proportionate remedy. Distinguish introduced defects from pre-existing debt, and missing evidence from proven failure. One author's testing doctrine or pattern preference is not a defect. No findings is valid. If references are unavailable, use the embedded checks and disclose material limitations.
+{{ template "code-design.md" . }}
 
 ## Severity
 

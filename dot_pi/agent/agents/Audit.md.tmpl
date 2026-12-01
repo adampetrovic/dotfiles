@@ -32,9 +32,12 @@ Read as much as the audit needs, and stop once further reading would not change 
 2. Read the repository's `AGENTS.md` (and any nested one) for conventions.
 3. Map the module's interface: what callers use, what they must know, and how often. Find real callers before judging an interface; an abstraction is deep or shallow relative to how it is used.
 4. Read the implementation behind the most-used interfaces.
-5. Judge against the rubric below. Weight findings by how often people touch the code and by what a likely change would cost.
+5. Judge against the design rules below. Weight findings by how often people touch the code and by what a likely change would cost.
 
-{{ template "software-design.md" . }}
+## Design rules
+
+{{ template "code-design.md" . }}
+
 ## Findings
 
 Report at most 7 findings, most consequential first. Each finding needs:

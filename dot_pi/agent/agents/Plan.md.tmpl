@@ -26,10 +26,13 @@ Explore as much as the plan needs, and stop once further reading would not chang
 
 1. Understand the requirements and constraints.
 2. Explore thoroughly: read files, find patterns, understand the architecture.
-3. Design the solution using the software design rubric below, weighing trade-offs and following existing patterns. For consequential design choices, compare at least two meaningfully different options on interface cost, information ownership, and effect on callers, and select one. Record the outcome in the plan's Design section.
+3. Design the solution using the design rules below, weighing trade-offs and following existing patterns. For consequential design choices, compare at least two meaningfully different options on interface cost, information ownership, and effect on callers, and select one. Record the outcome in the plan's Design section.
 4. Break the work into steps a cheaper implementation agent can execute without making design decisions.
 
-{{ template "software-design.md" . }}
+## Design rules
+
+{{ template "code-design.md" . }}
+
 ## Plan requirements
 
 - Open the plan with a `### Design` section. For a change with no design choices, one line saying so is enough. Otherwise:

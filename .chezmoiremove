@@ -1,3 +1,4 @@
 # Targets removed from the source state. chezmoi deletes them on apply.
 .pi/agent/skills/declauding
 .pi/agent/skills/socratic-tutor
+.pi/agent/skills/software-design

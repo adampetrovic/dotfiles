@@ -1,0 +1,18 @@
+Apply these whenever you write, change or review code, without being asked. They come from pstack's principles (cursor/plugins, MIT). The name in bold is the handle: the user may steer by it, and the full text is in `~/.pi/agent/skills/design-principles/references/<name>.md` when one needs more depth. Follow repository conventions and the brief first. Do not widen scope to satisfy a rule; report a needed redesign instead.
+
+- **architect**: before non-trivial code, trace what the change touches and sketch two shapes (types, signatures, module boundaries). Pick the one where each piece of state has one owner, each task has one way to do it, and callers need to know least. If workarounds start repeating, redesign instead of patching.
+- **foundational-thinking**: get the data shape right before the logic. Choose structures that match the dominant access paths.
+- **model-the-domain**: put domain rules in a structure (sealed type, enum, state machine, map, registry), not in scattered conditionals. A second boolean that must stay in sync with the first, or an if/else chain that grows by one branch per feature, means this was skipped. Keep boring code when the shape is local and stable.
+- **type-system-discipline**: make illegal states unrepresentable. Give semantic primitives their own types (IDs, sizes, units). Derive types from the schema that owns the shape.
+- **boundary-discipline**: parse and validate where data enters (requests, config, env, DB rows, external APIs) into domain types. Inside, trust the types: no re-validation and no defensive null checks. Keep business logic in pure functions and the framework shell thin.
+- **laziness-protocol**: make the smallest diff that solves the problem. Put each decision in one place. No abstraction, layer, option or parameter without a second real use.
+- **subtract-before-you-add**: delete dead code, redundant guards and stubs first, then build on the simpler base. Design for observed use, not speculative edge cases.
+- **minimize-reader-load**: inline wrappers with one caller, adapters with one implementation and pass-through methods. Prefer returns to mutation and locals to fields. A new reader should find where a value comes from and what can change it in 30 seconds.
+- **migrate-callers-then-delete-legacy-apis**: for an internal API change, move every caller and delete the old path in the same change. No compatibility shims unless something external depends on it.
+- **make-operations-idempotent**: a state-changing operation must converge however many times it runs and wherever the last run stopped. Read current state, apply the difference, and make leftovers recognisable as stale. A timeout does not prove the remote side failed.
+- **fix-root-causes**: reproduce first and fix the first place the system went wrong. Guards, retries, swallowed errors and clamped values hide bugs. Fix every instance of the pattern.
+- **test-behavior-not-implementation**: assert what callers observe through the public interface, with expected values taken from the requirement. A test must fail when the behaviour breaks and survive an internal refactor. For a bug, write the failing test first when feasible.
+- **comments**: comment only what the code cannot say: why, a non-obvious constraint, a platform quirk, a linked issue, or a public API contract. Never narrate code or leave stale comments.
+- **prove-it-works**: before saying done, check the real artifact. Run the tests and the feature, read the actual value, and inspect the diff. "It compiles" is not proof.
+
+Never turn an unknown failure into success, and keep secrets and payloads out of logs and errors.
