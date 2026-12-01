@@ -42,6 +42,9 @@
     "npm:pi-observational-memory"{{ if .personal }},
     "npm:@narumitw/pi-usage"{{ end }}
   ],
+  "skills": [
+    "!twg-confluence"
+  ],
   "theme": "dark",
   "warnings": {
     "anthropicExtraUsage": false
