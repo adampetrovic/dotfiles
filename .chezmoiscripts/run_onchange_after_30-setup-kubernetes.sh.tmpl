@@ -22,7 +22,6 @@ EOF
 fi
 
 HOME_OPS_DIR="$HOME/code/home-ops"
-TALOS_DIR="$HOME_OPS_DIR/talos"
 
 # Step 1: Check if ~/code/home-ops doesn't exist. If it does, skip cloning.
 if [ ! -d "$HOME_OPS_DIR" ]; then
@@ -37,36 +36,22 @@ log_info "Installing home-ops mise tools"
     mise install
 )
 
-# Step 2: Run talhelper to generate config
+# Step 2: Generate talosconfig from 1Password-backed Talos secrets
 if [ ! -f "$HOME/.talos/config" ]; then
-    (
-        cd "$TALOS_DIR"
-        op run --env-file=".env" -- mise exec -- talhelper genconfig --debug -c talconfig.yaml -e talenv.yaml -s talsecret.yaml
-    )
-    # Step 3: Move talosconfig to ~/.talos/config and delete generated node configs
-    mkdir -p "$HOME/.talos"
-    mv "$TALOS_DIR/clusterconfig/talosconfig" "$HOME/.talos/config"
-    find "$TALOS_DIR/clusterconfig" -mindepth 1 -maxdepth 1 ! -name '.gitignore' -type f -delete
+    ( cd "$HOME_OPS_DIR" && mise exec -- just talos talosconfig )
 
-    # Step 4: Test the command `talosctl time` runs and exits correctly
     if ! ( cd "$HOME_OPS_DIR" && mise exec -- talosctl time >/dev/null 2>&1 ); then
         echo "talosctl command failed. setup manually"
         exit 1
     fi
-
 else
     echo "talosctl already setup. skipping..."
 fi
 
-# Step 5: Run talosctl to generate kubeconfig
+# Step 3: Add the Authelia OIDC kubectl context; kubelogin signs in on first use
 if [ ! -f "$HOME/.kube/config" ]; then
     mkdir -p "$HOME/.kube"
-    ( cd "$HOME_OPS_DIR" && mise exec -- talosctl kubeconfig -n 10.0.80.10 "$HOME/.kube/config" )
-
-    if ! ( cd "$HOME_OPS_DIR" && mise exec -- kubectl get nodes >/dev/null 2>&1 ); then
-        echo "kubectl command failed. setup manually"
-        exit 1
-    fi
+    ( cd "$HOME_OPS_DIR" && mise exec -- just kube kubeconfig )
 else
     echo "kubectl already setup. skipping..."
 fi

@@ -25,6 +25,9 @@ ripgrep = 'latest'
 yq = 'latest'
 zoxide = 'latest'
 "cargo:https://tangled.sh/akashina.tngl.sh/jjc" = { version = "rev:bb71fdcd704e8bf4ddfac9ac0e3a036cab441b2c" }
+{{ if .personal -}}
+kubelogin = 'latest'
+{{ end -}}
 {{ if .work -}}
 java = 'corretto-17.0.15.6.1'
 databricks-cli = 'latest'
