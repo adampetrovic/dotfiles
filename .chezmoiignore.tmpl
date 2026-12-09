@@ -7,7 +7,16 @@ README.md
 AGENTS.md
 bin
 
+{{ if .personal -}}
+.pi/agent/skills/domain-modeling
+.pi/agent/skills/grill-with-docs
+.pi/agent/skills/grilling
+{{ end -}}
+
 {{ if .work -}}
+.claude/skills/domain-modeling
+.claude/skills/grill-with-docs
+.claude/skills/grilling
 .claude/skills/handoff
 .config/stash-sync
 .config/1Password
