@@ -1,0 +1,2 @@
+#!/bin/sh
+exec jq --slurp '(.[0] // {}) | .statusLine = {type: "command", command: "~/.claude/statusline.sh"}'
