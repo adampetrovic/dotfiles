@@ -10,10 +10,13 @@
 {{- end -}}
 {{- $config := dict
   "reviewAnalysis" (dict "semanticDiff" true "callFlow" true)
-  "diffOptions" (dict "fontFamily" "JetBrains Mono" "diffStyle" "split" "defaultDiffType" "merge-base")
+  "diffOptions" (dict "fontFamily" "JetBrains Mono" "diffStyle" "split" "defaultDiffType" "since-base" "powerUpMotion" "still")
+  "reviewDefaults" (dict "jj" (dict "defaultDiffType" "jj-line"))
+  "favicon" "totman"
+  "displayOptions" (dict "inputMethod" "pinpoint")
   "displayName" .full_name
   "agentTool" true
-  "theme" (dict "mode" "light" "light" "plannotator" "dark" "plannotator")
+  "theme" (dict "mode" "light" "light" "plannotator-graphite" "dark" "plannotator")
   "conventionalComments" true
   "conventionalLabels" (list
     (dict "label" "suggestion" "display" "suggestion" "blocking" true)

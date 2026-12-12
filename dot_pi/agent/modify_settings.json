@@ -8,6 +8,9 @@
 {{- if hasKey $current "lastChangelogVersion" }}
   "lastChangelogVersion": {{ index $current "lastChangelogVersion" | toJson }},
 {{- end }}
+{{- if hasKey $current "extensionChangelogVersions" }}
+  "extensionChangelogVersions": {{ index $current "extensionChangelogVersions" | toJson }},
+{{- end }}
   "defaultProvider": "{{ if .personal }}openai-codex{{ else }}anthropic{{ end }}",
   "defaultModel": "{{ if .personal }}gpt-6.1-sol{{ else }}claude-opus-5-5{{ end }}",
   "defaultThinkingLevel": "medium",
