@@ -32,9 +32,9 @@ _Avoid_: Client, buyer, account
 
 ## Single vs multi-context repos
 
-**Single context (most repos):** One `GLOSSARY.md` at the repo root.
+**Single context (most repos):** One `GLOSSARY.md` at the docs root (see [SKILL.md](./SKILL.md#where-the-docs-live)).
 
-**Multiple contexts:** A `GLOSSARY-MAP.md` at the repo root lists the contexts, where they live, and how they relate to each other:
+**Multiple contexts:** A `GLOSSARY-MAP.md` at the docs root lists the contexts, where they live, and how they relate to each other:
 
 ```md
 # Glossary Map

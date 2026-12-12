@@ -7,6 +7,17 @@ description: Build and sharpen a project's domain model. Use when discussing cod
 
 Actively build and sharpen the project's domain model as you design. This is the *active* discipline: challenging terms, inventing edge-case scenarios, and writing the glossary and decisions down the moment they crystallise. (Merely *reading* `GLOSSARY.md` for vocabulary is not this skill: that's a one-line habit any skill can do. This skill is for when you're changing the model, not just consuming it.)
 
+## Where the docs live
+
+The glossary and ADRs live in the **docs root**, which is not always the code repo:
+
+1. Find the code repo root (`jj root`, else `git rev-parse --show-toplevel`) and its directory name, `<name>`.
+2. If a sibling directory `../<name>-docs/` exists next to the repo root, that is the docs root. Read and write every glossary and ADR file there, and never in the code repo. It is a separate, personal repo: commit changes to it with its own VCS, not with the code change.
+3. Otherwise, if the code repo already has a `GLOSSARY.md`, `GLOSSARY-MAP.md` or `docs/adr/`, the code repo root is the docs root.
+4. Otherwise, ask before writing anything: create `../<name>-docs/` as a personal companion repo, or write into the code repo. Never create either without asking.
+
+All paths below are relative to the docs root. In a multi-context companion repo, mirror the code repo's layout (for example `<name>-docs/src/ordering/GLOSSARY.md` for `src/ordering/`). Cross-reference against code in the code repo as usual.
+
 ## File structure
 
 Most repos have a single [bounded context](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense:
